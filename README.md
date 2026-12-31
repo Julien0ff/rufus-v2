@@ -69,6 +69,10 @@ cargo zigbuild --release --target x86_64-pc-windows-gnu  # le .exe
 | `ui/` | Interface |
 | `maquette/`, `docs/` | Recherches de style, conception |
 
-La police [Gabarito](https://github.com/naipefoundry/gabarito) est distribuée sous licence OFL (`ui/police/OFL.txt`).
+## Licence
+
+Le code est sous licence [MIT](LICENSE) : vous pouvez l'utiliser, le modifier et le redistribuer, sans garantie. La police [Gabarito](https://github.com/naipefoundry/gabarito) garde sa licence OFL (`ui/police/OFL.txt`), et Slint est utilisé sous sa licence gratuite.
+
+<a href="https://slint.dev"><img src="https://raw.githubusercontent.com/slint-ui/slint/master/logo/MadeWithSlint-logo-whitebg.png" alt="Fait avec Slint" height="60"></a>
 
 Projet personnel, sans lien avec [Rufus](https://rufus.ie) ni balenaEtcher.
