@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Maquette Rufus v2</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@300..700&display=swap">
+<style>
+/* Le bleu est celui de la languette des ports USB 3 */
+:root{color-scheme:light dark;
+--desk:light-dark(#c9d3dc,#0a1420);--panel:light-dark(#ffffff,#13202f);--ink:light-dark(#0e1c2b,#eef4fa);
+--soft:light-dark(#516273,#a3b4c5);--line:light-dark(#d5dde5,#2b3d50);--field:light-dark(#f0f4f8,#1c2d3f);
+--blue:#0b5fd0;--act:light-dark(#0b5fd0,#4c96ff);--on:light-dark(#fff,#061527);--tint:light-dark(#e3eefd,#17375e);
+--stage:light-dark(#0b5fd0,#0a4ba6);--bad:light-dark(#c4311a,#ff8a73);--key:light-dark(#fff,#e9f1fa)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--desk);color:var(--ink);font:400 15px/1.5 Geologica,"Segoe UI",sans-serif;min-height:100vh;display:grid;place-content:center;grid-template-columns:minmax(0,1040px);padding:20px 16px;gap:16px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+h1,h2,p,ul,ol,fieldset,dl,dd{margin:0;padding:0;border:0}
+h1,h2{font-weight:600;font-size:27px;line-height:1.15;letter-spacing:-.02em;text-wrap:balance}
+.soft{color:var(--soft)}small{font-size:13px}
+
+.win{height:660px;display:grid;grid-template:44px 1fr/minmax(0,42%) minmax(0,1fr);background:var(--panel);border-radius:12px;overflow:hidden;box-shadow:0 30px 70px -20px #04132680,0 0 0 1px #0413261f;position:relative}
+.bar{grid-column:1/-1;display:grid;grid-template-columns:42% 1fr;z-index:1}
+.bar b{background:var(--stage);color:#fff;font-weight:600;padding:12px 20px;font-size:14px;transition:background .5s}
+.bar span{display:flex;justify-content:flex-end}
+.bar i{width:46px;display:grid;place-items:center}
+.bar svg{width:11px;fill:none;stroke:var(--soft)}
+.stage{background:var(--stage);display:grid;place-items:center;padding:0 0 18px;transition:background .5s}
+.stage svg{height:580px;width:100%}
+.win.err{--stage:light-dark(#c4311a,#8f2614)}
+
+.pane{padding:14px 36px 28px;display:flex;flex-direction:column;gap:18px;overflow:auto}
+.end{margin-top:auto;display:flex;gap:10px}.pane>.end{position:sticky;bottom:-28px;background:var(--panel);padding:12px 0 28px;margin-bottom:-28px}
+.cta{background:var(--act);color:var(--on);font-weight:600;font-size:17px;min-height:56px;padding:0 24px;border-radius:10px;flex:1}
+.cta:hover{filter:brightness(1.08)}.cta:active{transform:translateY(1px)}
+.cta:disabled{background:var(--field);color:var(--soft);cursor:default;filter:none;transform:none}
+.ghost{min-height:56px;padding:0 22px;border-radius:10px;background:var(--field);font-weight:500}
+.ghost:hover{background:var(--tint)}
+.drop{border:2px dashed var(--act);background:var(--tint);border-radius:14px;padding:30px 24px;text-align:center;display:grid;gap:4px;width:100%}
+.drop strong{font-size:18px;font-weight:600}
+.drop.over{border-style:solid}
+.link{color:var(--act);font-weight:500;padding:10px 0;text-align:left;text-decoration:underline;text-underline-offset:3px}
+
+.rows{display:grid}
+.row{display:grid;grid-template-columns:92px 1fr auto;align-items:center;gap:12px;padding:13px 0;border-top:1px solid var(--line);text-align:left;width:100%;min-height:68px}
+.row:first-child{border:0}
+button.row:hover em{text-decoration:underline}
+.row>span:nth-child(2){display:grid}
+.row strong{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row em{font-style:normal;color:var(--act);font-weight:500}
+.back{padding:0;align-self:flex-start;color:var(--act);font-weight:500;min-height:36px;margin-bottom:-12px}
+
+.list{display:grid;gap:8px;list-style:none}
+.list button{width:100%;text-align:left;background:var(--field);border-radius:10px;padding:13px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;border:2px solid transparent}
+.list button:hover{background:var(--tint)}.list button[aria-pressed=true]{border-color:var(--act);background:var(--tint)}
+.list span{display:grid}.list strong{font-weight:600}
+
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 18px}
+.wide{grid-column:1/-1}
+label.f,fieldset{display:grid;gap:6px}
+.f>span,legend{font-size:13px;color:var(--soft);padding:0}
+legend{margin-bottom:6px}
+input[type=text],select{height:44px;width:100%;background:var(--field);border:1px solid var(--line);border-radius:8px;padding:0 12px;font-size:16px}
+option{background:var(--panel)}
+.seg{display:flex;background:var(--field);border-radius:8px;padding:3px;border:1px solid var(--line)}
+.seg label{flex:1;position:relative;text-align:center}
+.seg input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer}
+.seg span{display:block;padding:7px 4px;border-radius:6px}
+.seg input:checked+span{background:var(--act);color:var(--on);font-weight:600}
+.seg input:focus-visible+span{outline:3px solid var(--act);outline-offset:2px}
+.seg input:disabled+span{opacity:.4}
+.sw{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:44px;cursor:pointer}
+.sw span{display:grid}
+.sw input{appearance:none;flex:none;width:44px;height:26px;border-radius:13px;background:var(--soft);margin:0;position:relative;cursor:pointer;transition:background .15s}
+.sw input::after{content:"";position:absolute;width:20px;height:20px;border-radius:50%;background:#fff;top:3px;left:3px;transition:left .15s}
+.sw input:checked{background:var(--act)}.sw input:checked::after{left:21px}
+.note{background:var(--field);border-radius:10px;padding:14px 16px}
+
+.steps{list-style:none;display:grid;gap:14px}
+.steps li{display:grid;grid-template-columns:1fr auto;gap:6px 12px;color:var(--soft)}
+.steps .on{color:var(--ink);font-weight:600}.steps .ok{color:var(--ink)}
+.steps div{grid-column:1/-1;height:8px;border-radius:4px;background:var(--field);overflow:hidden}
+.steps div i{display:block;height:100%;background:var(--act);width:0}
+.nums{display:grid;grid-template-columns:1fr 1fr;gap:12px;font-variant-numeric:tabular-nums}
+.nums dt{font-size:13px;color:var(--soft)}.nums dd{font-size:25px;font-weight:600;letter-spacing:-.02em}
+
+.veil{position:absolute;inset:0;background:#04132699;display:grid;place-items:center;padding:16px;z-index:2}
+.dlg{background:var(--panel);border-radius:14px;padding:28px;width:min(460px,100%);display:grid;gap:16px}
+.dlg .cta{background:var(--bad);color:light-dark(#fff,#2b0a03)}
+.demo{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;font-size:14px}
+.demo button{min-height:44px;padding:0 13px;border-radius:8px}
+.demo button:hover{background:var(--panel)}
+.demo p{width:100%;text-align:center;font-size:13px;color:light-dark(#34475a,#a3b4c5)}
+@media(max-width:760px){
+.win{height:auto;grid-template:44px 230px auto/minmax(0,1fr)}.bar{grid-template-columns:1fr auto;background:var(--stage)}.bar svg{stroke:#fff}
+.stage svg{height:215px}.pane{padding:22px 20px;min-height:540px}}
+@media(max-width:440px){.grid{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:1fr auto}.row>span:first-child{grid-column:1/-1;margin-bottom:-10px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="win" id="win">
+  <div class="bar"><b>Rufus v2</b><span aria-hidden="true"><i><svg viewBox="0 0 11 11"><path d="M0 5.5h11"/></svg></i><i><svg viewBox="0 0 11 11"><path d="M.5.5h10v10H.5z"/></svg></i><i><svg viewBox="0 0 11 11"><path d="M.5.5l10 10M10.5.5l-10 10"/></svg></i></span></div>
+  <div class="stage" id="stage"></div>
+  <section class="pane" id="pane" aria-live="off"></section>
+  <div id="over"></div>
+</main>
+<nav class="demo" id="demo" aria-label="Écrans de la maquette"></nav>
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const fr=(n,d=1)=>n.toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const IMGS=[
+ {t:'win',n:'Win11_25H2_French_x64.iso',s:7.2,d:'Installation de Windows 11',l:'WIN11'},
+ {t:'lin',n:'ubuntu-26.04-desktop-amd64.iso',s:6.1,d:'Ubuntu 26.04, image Linux',l:'UBUNTU'}];
+const KEYS=[
+ {n:'SanDisk Ultra',s:64,u:41.2,p:'E:'},
+ {n:'Kingston DataTraveler',s:32,u:3.8,p:'F:'}];
+const FMT={t:'fmt',n:'Aucune image, formatage seul',s:0,d:'La clé sera vide et prête à stocker des fichiers',l:'MA CLE'};
+const base=()=>({v:'home',img:null,key:0,ask:false,p:0,
+ o:{scheme:'GPT',target:'UEFI',fs:'FAT32',cluster:'Automatique',label:'WIN11',quick:true,verify:true,bad:false},
+ w:{local:true,user:'Utilisateur',tpm:true,tele:true,bit:true,region:'Français (France)',keyb:'Français (AZERTY)',tz:'Paris (UTC+1)'}});
+let S=base(),timer=0;
+
+const pick=i=>{S.img=i;S.v='home';S.o.label=i.l;
+ S.o.fs=i.t==='fmt'?'exFAT':'FAT32';S.o.scheme=i.t==='fmt'?'MBR':'GPT';S.o.target=i.t==='fmt'?'BIOS ou UEFI':'UEFI'};
+const key=()=>S.key===null?null:KEYS[S.key];
+
+/* La grande clé reflète toujours l'état réel */
+function stage(){
+ const k=key(),run=S.v==='run',done=S.v==='done',err=S.v==='err';
+ const f=done?1:run||err?S.p:0,H=330,y=196+H*(1-f);
+ const lab=S.img&&S.img.t==='lin'?'UBUNTU':S.o.label;
+ const mid=!k?'':done?'<path d="M112 352l28 28 52-58" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>'
+  :run?`<text x="150" y="376" font-size="58" font-weight="600" id="pct">${Math.round(f*100)} %</text>`
+  :err?'<path d="M122 322l56 56M178 322l-56 56" stroke="#c4311a" stroke-width="15" stroke-linecap="round"/>'
+  :`<text x="150" y="350" font-size="38" font-weight="600">${k.s} Go</text><text x="150" y="382" font-size="17" opacity=".75">${esc(S.img?lab:k.n)}</text>`;
+ $('stage').innerHTML=`<svg viewBox="0 0 300 560" role="img" aria-label="${k?esc(k.n)+', '+k.s+' Go':'Aucune clé branchée'}" font-family="Geologica,Segoe UI,sans-serif" text-anchor="middle">
+ <defs><clipPath id="c"><rect x="58" y="196" width="184" height="330" rx="34"/></clipPath>
+ <linearGradient id="m"><stop stop-color="#aebccb"/><stop offset=".25" stop-color="#f4f8fb"/><stop offset=".7" stop-color="#cfd9e3"/><stop offset="1" stop-color="#93a4b6"/></linearGradient></defs>
+ ${k?`<rect x="88" y="42" width="124" height="166" rx="5" fill="url(#m)"/>
+ <rect x="97" y="42" width="106" height="13" fill="#0a2a55"/><rect x="101" y="47" width="98" height="8" fill="#2f86ff"/>
+ <rect x="108" y="98" width="27" height="27" rx="2" fill="#0a2a55"/><rect x="165" y="98" width="27" height="27" rx="2" fill="#0a2a55"/>
+ <rect x="80" y="184" width="140" height="24" rx="4" fill="#7d90a4"/>
+ <rect x="58" y="196" width="184" height="330" rx="34" fill="var(--key)"/>
+ <g clip-path="url(#c)"><rect id="fill" x="58" y="${y}" width="184" height="${H}" fill="${err?'#f3b5a9':done?'#0a8f6a':'#58c4ff'}"/></g>
+ <rect x="122" y="488" width="56" height="13" rx="6.500" fill="${done?'#fff':'#0a2a55'}" opacity=".85"/>
+ <g fill="#0a2a55">${mid}</g>`
+ :`<g fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="9 9" opacity=".75"><path d="M88 194V47q0-5 5-5h114q5 0 5 5v147"/><rect x="58" y="196" width="184" height="330" rx="34"/></g>
+ <g fill="#fff" font-size="20" font-weight="500"><text x="150" y="352">Branchez</text><text x="150" y="380">une clé USB</text></g>`}</svg>`;
+ $('win').classList.toggle('err',err);
+}
+
+const seg=(id,t,opts,v,off=[])=>`<fieldset><legend>${t}</legend><div class="seg">${opts.map((o,i)=>`<label><input type="radio" id="${id}-${i}" name="${id}" value="${o}" ${o===v?'checked':''} ${off.includes(o)?'disabled':''}><span>${o}</span></label>`).join('')}</div></fieldset>`;
+const sel=(id,t,opts,v,c='')=>`<label class="f ${c}"><span>${t}</span><select id="${id}">${opts.map(o=>`<option ${o===v?'selected':''}>${o}</option>`).join('')}</select></label>`;
+const sw=(id,t,d,v)=>`<label class="sw wide"><span>${t}${d?`<small class="soft">${d}</small>`:''}</span><input type="checkbox" role="switch" id="${id}" ${v?'checked':''}></label>`;
+const row=(a,l,t,d)=>`<button class="row" data-a="${a}"><span class="soft">${l}</span><span><strong>${esc(t)}</strong><small class="soft">${esc(d)}</small></span><em>Modifier</em></button>`;
+const back='<button class="back" data-a="home">Retour</button>';
+const ok='<div class="end"><button class="cta" data-a="home">Valider</button></div>';
+
+const V={
+ home(){
+  const i=S.img,k=key(),o=S.o,w=S.w;
+  const kr=k?row('keys','Clé',k.n,`${k.s} Go, lecteur ${k.p}`):'<div class="row"><span class="soft">Clé</span><span><strong>Aucune clé détectée</strong><small class="soft">Elle apparaîtra ici dès le branchement</small></span></div>';
+  if(!i)return`<h1>Quelle image mettre sur la clé ?</h1>
+  <button class="drop" id="drop" data-a="imgs"><strong>Glissez un fichier ISO ici</strong><span class="soft">ou cliquez pour le choisir</span></button>
+  <button class="link" data-a="fmt">Je veux seulement formater la clé</button>
+  <div class="rows">${kr}</div><div class="end"><button class="cta" disabled>Choisissez une image</button></div>`;
+  const win=[w.local&&'compte local',w.tpm&&'sans contrôle TPM',w.region.split(' ')[0].toLowerCase()].filter(Boolean).join(', ');
+  return`<h1>${!k?'Il ne manque que la clé':i.t==='fmt'?'Prêt à formater':'Tout est prêt'}</h1><div class="rows">
+  ${row('imgs','Image',i.n,i.s?`${i.d}, ${fr(i.s)} Go`:i.d)}${kr}
+  ${i.t==='win'?row('win','Windows','Installation personnalisée',win[0].toUpperCase()+win.slice(1)):''}
+  ${row('opts','Format',i.t==='lin'?'Copie directe':`${o.fs}, ${o.scheme}`,i.t==='lin'?'L’image contient déjà son propre format':`${o.target}, ${o.quick?'formatage rapide':'formatage complet'}`)}
+  </div><div class="end"><button class="cta" data-a="ask" ${k?'':'disabled'}>${!k?'Branchez une clé':i.t==='fmt'?'Formater la clé':'Créer la clé'}</button></div>`},
+ imgs(){return`${back}<h1>Choisir une image</h1><p class="soft">Dans l’application, ce bouton ouvre l’explorateur de fichiers. Voici deux exemples.</p><ul class="list">${[...IMGS,FMT].map((i,n)=>`<li><button data-img="${n}" aria-pressed="${!!S.img&&S.img.n===i.n}"><span><strong>${i.n}</strong><small class="soft">${i.d}</small></span>${i.s?`<span class="soft">${fr(i.s)} Go</span>`:''}</button></li>`).join('')}</ul>`},
+ keys(){return`${back}<h1>Choisir la clé</h1><ul class="list">${KEYS.map((k,n)=>`<li><button data-key="${n}" aria-pressed="${S.key===n}"><span><strong>${k.n}</strong><small class="soft">Lecteur ${k.p}, ${fr(k.u)} Go utilisés</small></span><span class="soft">${k.s} Go</span></button></li>`).join('')}</ul><p class="note soft">Vos disques internes n’apparaissent jamais dans cette liste.</p>`},
+ opts(){const o=S.o,t=S.img?.t;
+  if(t==='lin')return`${back}<h1>Format de la clé</h1><p class="note">Cette image Linux est copiée telle quelle. Elle fixe elle-même les partitions et le système de fichiers, il n’y a donc rien à régler.</p>${sw('o-verify','Vérifier après l’écriture','Relit la clé pour confirmer que la copie est exacte',o.verify)}${ok}`;
+  return`${back}<h1>Format de la clé</h1><div class="grid">
+  ${seg('o-scheme','Schéma de partition',['GPT','MBR'],o.scheme)}
+  ${sel('o-target','Système de destination',t==='win'?['UEFI']:o.scheme==='GPT'?['UEFI']:['BIOS ou UEFI','UEFI'],o.target)}
+  <div class="wide">${seg('o-fs','Système de fichiers',['FAT32','NTFS','exFAT'],o.fs,t==='win'?['exFAT']:[])}</div>
+  <label class="f"><span>Nom de la clé</span><input type="text" id="o-label" maxlength="${o.fs==='NTFS'?32:11}" value="${esc(o.label)}"></label>
+  ${sel('o-cluster','Taille de cluster',['Automatique','4 Ko','8 Ko','16 Ko','32 Ko','64 Ko'],o.cluster)}
+  ${sw('o-quick','Formatage rapide','',o.quick)}
+  ${t==='win'?sw('o-verify','Vérifier après l’écriture','',o.verify):''}
+  ${sw('o-bad','Rechercher les secteurs défectueux','Très long, utile pour une clé douteuse',o.bad)}</div>${ok}`},
+ win(){const w=S.w;return`${back}<h1>Installation de Windows</h1><div class="grid">
+  ${sw('w-local','Créer un compte local','Aucun compte Microsoft demandé',w.local)}
+  <label class="f wide" id="userbox" ${w.local?'':'hidden'}><span>Nom d’utilisateur</span><input type="text" id="w-user" maxlength="20" value="${esc(w.user)}"></label>
+  ${sel('w-region','Langue et région',['Français (France)','Français (Belgique)','Français (Suisse)','Français (Canada)','Anglais (États-Unis)'],w.region)}
+  ${sel('w-keyb','Clavier',['Français (AZERTY)','Belge (AZERTY)','Suisse romand','Canadien français','Américain (QWERTY)'],w.keyb)}
+  ${sel('w-tz','Fuseau horaire',['Paris (UTC+1)','Londres (UTC+0)','Montréal (UTC-5)','La Réunion (UTC+4)'],w.tz,'wide')}
+  ${sw('w-tpm','Ignorer TPM, Secure Boot et RAM','Pour les PC refusés par Windows 11',w.tpm)}
+  ${sw('w-tele','Refuser la collecte de données','',w.tele)}
+  ${sw('w-bit','Désactiver le chiffrement BitLocker automatique','',w.bit)}</div>${ok}`},
+ run(){return`<h1 id="rt"></h1><p class="soft">Ne retirez pas ${esc(key().n)} avant la fin.</p><dl class="nums"><div><dt>Temps restant</dt><dd id="eta"></dd></div><div><dt>Débit</dt><dd id="spd"></dd></div></dl><ol class="steps" id="st"></ol><div class="end"><button class="ghost" data-a="cancel">Annuler</button></div>`},
+ done(){const t=S.img.t;return`<h1>${t==='fmt'?'La clé est formatée':'La clé est prête'}</h1><p class="soft">${t==='fmt'?'Vous pouvez l’utiliser tout de suite.':(S.o.verify?'La copie a été vérifiée. ':'')+'Vous pouvez la retirer.'}</p>
+  ${t==='fmt'?'':`<div class="note"><strong>Pour démarrer dessus</strong><p>Branchez la clé sur le PC à installer, allumez-le et ouvrez le menu de démarrage. La touche est souvent F12, F11, F8 ou Échap.</p></div>`}
+  <div class="end"><button class="ghost" data-a="new">Autre image</button><button class="cta" data-a="ask">Refaire une clé</button></div>`},
+ err(){return`<h1>La clé a été débranchée</h1><p>L’écriture s’est arrêtée à ${Math.round(S.p*100)} %. La clé n’est pas utilisable en l’état, mais elle n’est pas abîmée.</p><p class="note">Rebranchez-la directement sur le PC, sans hub ni rallonge, puis recommencez.</p><div class="end"><button class="ghost" data-a="home">Retour</button><button class="cta" data-a="start">Recommencer</button></div>`}
+};
+
+function live(){
+ const fmt=S.img.t==='fmt',ver=S.o.verify&&!fmt,p=S.p;
+ const L=fmt?[['Formatage',0,1]]:ver?[['Préparation de la clé',0,.06],['Copie de l’image',.06,.75],['Vérification',.75,1]]:[['Préparation de la clé',0,.06],['Copie de l’image',.06,1]];
+ const c=L.findIndex(l=>p<l[2]),n=c<0?L.length-1:c;
+ $('rt').textContent=L[n][0];
+ const sec=Math.max(1,Math.round((1-p)*(fmt?6:78)));
+ $('eta').textContent=sec>59?`${Math.floor(sec/60)} min ${String(sec%60).padStart(2,'0')} s`:`${sec} s`;
+ $('spd').textContent=!fmt&&p>.06?`${Math.round((n===2?182:134)+6*Math.sin(p*60))} Mo/s`:'En attente';
+ $('st').innerHTML=L.map((l,i)=>{const q=Math.min(1,Math.max(0,(p-l[1])/(l[2]-l[1])));return`<li class="${i===n?'on':i<n?'ok':''}"><span>${l[0]}</span><span>${i<n?'Terminé':i===n?Math.round(q*100)+' %':'À venir'}</span><div><i style="width:${q*100}%"></i></div></li>`}).join('');
+ $('pct').textContent=Math.round(p*100)+' %';$('fill').setAttribute('y',196+330*(1-p));
+}
+function start(p=0){clearInterval(timer);S.v='run';S.ask=false;S.p=p;draw();
+ const dur=S.img.t==='fmt'?3500:14000;let last=performance.now();
+ timer=setInterval(()=>{const n=performance.now();S.p+=(n-last)/dur;last=n;if(S.p>=1){clearInterval(timer);S.p=1;S.v='done';draw()}else live()},80)}
+function draw(){
+ stage();$('pane').innerHTML=V[S.v]();$('pane').scrollTop=0;if(S.v==='run')live();
+ const k=key();
+ $('over').innerHTML=S.ask?`<div class="veil"><div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="q"><h2 id="q">Effacer ${esc(k.n)} ?</h2><p>Les ${fr(k.u)} Go de fichiers présents sur cette clé de ${k.s} Go (lecteur ${k.p}) seront définitivement supprimés.</p><div class="end"><button class="ghost" id="no" data-a="no">Annuler</button><button class="cta" data-a="start">${S.img.t==='fmt'?'Effacer et formater':'Effacer et créer la clé'}</button></div></div></div>`:'';
+ for(const e of [$('pane'),$('stage')])e.inert=S.ask;
+ if(S.ask)$('no').focus();
+}
+const go=v=>{clearInterval(timer);S.v=v;S.ask=false;draw()};
+const A={home:()=>go('home'),imgs:()=>go('imgs'),keys:()=>go('keys'),opts:()=>go('opts'),win:()=>go('win'),
+ fmt(){pick(FMT);draw()},ask(){S.ask=true;draw()},no(){S.ask=false;draw()},start:()=>start(),cancel:()=>go('home'),new(){S.img=null;go('home')}};
+$('win').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.img){pick([...IMGS,FMT][b.dataset.img]);draw()}
+ else if(b.dataset.key){S.key=+b.dataset.key;go('home')}
+ else if(b.dataset.a)A[b.dataset.a]()});
+$('win').addEventListener('input',e=>{const t=e.target,[g,n]=(t.name||t.id).split('-');if(!S[g])return;
+ S[g][n]=t.type==='checkbox'?t.checked:t.value;
+ if(n==='local')$('userbox').hidden=!t.checked;
+ if(n==='scheme'||n==='fs'){if(n==='scheme')S.o.target=S.img?.t==='fmt'&&t.value==='MBR'?'BIOS ou UEFI':'UEFI';if(S.o.fs!=='NTFS')S.o.label=S.o.label.slice(0,11);const id=t.id;draw();$(id).focus()}
+ else stage()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&S.ask)A.no()});
+for(const n of['dragover','dragleave','drop'])$('win').addEventListener(n,e=>{e.preventDefault();$('drop')?.classList.toggle('over',n==='dragover');
+ if(n==='drop'&&S.v==='home'&&e.dataTransfer.files[0]){const f=e.dataTransfer.files[0],w=/win/i.test(f.name);pick({t:w?'win':'lin',n:f.name,s:f.size/1e9,d:w?'Installation de Windows':'Image Linux',l:w?'WIN11':'LINUX'});draw()}});
+
+const D={'Accueil':()=>{},'Sans clé':()=>{S.key=null},'Prêt, Windows':()=>pick(IMGS[0]),'Réglages Windows':()=>{pick(IMGS[0]);S.v='win'},'Format':()=>{pick(IMGS[0]);S.v='opts'},'Confirmation':()=>{pick(IMGS[0]);S.ask=true},'Écriture':()=>{pick(IMGS[0]);S.p=.38;S.v='run'},'Terminé':()=>{pick(IMGS[0]);S.v='done'},'Erreur':()=>{pick(IMGS[0]);S.p=.46;S.v='err'}};
+$('demo').innerHTML='<p>Maquette avec données d’exemple. Rien n’est écrit sur vos disques et la progression est accélérée.</p>'+Object.keys(D).map(k=>`<button>${k}</button>`).join('')+'<button id="theme">Clair / sombre</button>';
+$('demo').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id==='theme'){const r=document.documentElement,d=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;r.dataset.theme=d?'light':'dark';return}
+ clearInterval(timer);S=base();D[b.textContent]();S.v==='run'?start(S.p):draw()});
+draw();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,180 @@
+import { Button, ComboBox, LineEdit, CheckBox, ProgressIndicator, Palette } from "std-widgets.slint";
+
+component Card inherits Rectangle {
+    background: Palette.color-scheme == ColorScheme.dark ? #2d2d2d : #fbfbfb;
+    border-color: Palette.color-scheme == ColorScheme.dark ? #1d1d1d : #e5e5e5;
+    border-width: 1px;
+    border-radius: 4px;
+}
+
+component Row inherits Card {
+    in property <string> label;
+    min-height: 50px;
+    HorizontalLayout {
+        padding: 9px; padding-left: 14px; padding-right: 12px; spacing: 8px;
+        Text { text: root.label; width: 128px; vertical-alignment: center; }
+        @children
+    }
+}
+
+component Expander inherits Card {
+    in property <string> title;
+    in property <string> detail;
+    in-out property <bool> open;
+    VerticalLayout {
+        ta := TouchArea {
+            height: 50px;
+            mouse-cursor: pointer;
+            clicked => { root.open = !root.open; }
+            accessible-role: button;
+            accessible-label: root.title + ", " + root.detail;
+            accessible-expanded: root.open;
+            accessible-action-default => { root.open = !root.open; }
+            HorizontalLayout {
+                padding-left: 14px; padding-right: 16px; spacing: 8px;
+                Text { text: root.title; width: 128px; vertical-alignment: center; }
+                Text { text: root.detail; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; opacity: 0.7; }
+                VerticalLayout { alignment: center;
+                    Path {
+                        width: 11px; height: 6px; stroke: Palette.foreground; stroke-width: 1.2px; viewbox-width: 11; viewbox-height: 6;
+                        commands: root.open ? "M 0.5 5.5 L 5.5 0.5 L 10.5 5.5" : "M 0.5 0.5 L 5.5 5.5 L 10.5 0.5";
+                    }
+                }
+            }
+        }
+        @children
+    }
+}
+
+export component App inherits Window {
+    title: "Rufus v2";
+    icon: @image-url("icon.svg");
+    background: Palette.color-scheme == ColorScheme.dark ? #202020 : #f3f3f3;
+    default-font-size: 14px;
+    width: 540px;
+    height: body.preferred-height;
+
+    in property <[string]> drives;
+    in-out property <int> drive;
+    // 0 : aucune image, 1 : copie directe, 2 : Windows
+    in property <int> kind;
+    in property <string> image-name;
+    in property <string> image-detail;
+    in property <bool> loading;
+    in-out property <int> scheme;
+    in-out property <int> fs;
+    in-out property <int> cluster;
+    in-out property <string> label;
+    in-out property <bool> quick: true;
+    in-out property <bool> verify: true;
+    in-out property <bool> bad-blocks;
+    in-out property <bool> local-account: true;
+    in-out property <string> user;
+    in-out property <bool> bypass-tpm: true;
+    in-out property <bool> same-locale: true;
+    in-out property <bool> no-telemetry: true;
+    in-out property <bool> no-bitlocker: true;
+    in-out property <bool> win-open;
+    in-out property <bool> opt-open;
+    in property <bool> busy;
+    in property <float> progress;
+    in property <string> status;
+    // 0 : rien, 1 : réussite, 2 : erreur
+    in property <int> notice;
+    in property <string> notice-text;
+    in-out property <bool> confirming;
+    in property <string> confirm-title;
+    in property <string> confirm-text;
+
+    callback browse();
+    callback clear-image();
+    callback start();
+    callback confirmed();
+    callback cancel();
+    callback quit();
+
+    in-out property <ColorScheme> theme <=> Palette.color-scheme;
+    out property <length> body-height: body.preferred-height;
+    property <bool> free: !busy && !loading && !confirming;
+    property <bool> has-drive: drives.length > 0;
+
+    body := VerticalLayout {
+        padding: 16px; spacing: 4px;
+        Row { label: "Clé USB";
+            if root.has-drive: ComboBox { model: root.drives; current-index <=> root.drive; enabled: root.free; horizontal-stretch: 1; accessible-label: "Clé USB"; }
+            if !root.has-drive: Text { text: "Branchez une clé USB"; vertical-alignment: center; horizontal-stretch: 1; opacity: 0.7; }
+        }
+        Row { label: "Image";
+            VerticalLayout { alignment: center; horizontal-stretch: 1;
+                Text { text: root.loading ? "Lecture de l’image…" : root.image-name == "" ? "Aucune, formatage seul" : root.image-name; overflow: elide; min-width: 0; }
+                if root.image-detail != "" && !root.loading: Text { text: root.image-detail; font-size: 12px; opacity: 0.7; overflow: elide; min-width: 0; }
+            }
+            if root.kind != 0: Button { text: "×"; width: 32px; accessible-label: "Retirer l’image"; enabled: root.free; clicked => { root.clear-image(); } }
+            Button { text: "Parcourir"; enabled: root.free; clicked => { root.browse(); } }
+        }
+        if root.kind != 1: Row { label: "Partition et cible";
+            ComboBox { model: ["GPT", "MBR"]; current-index <=> root.scheme; enabled: root.free; horizontal-stretch: 1; width: 156px; accessible-label: "Schéma de partition"; }
+            Text { text: root.kind == 2 ? "PC en mode UEFI" : "Stockage de fichiers"; vertical-alignment: center; horizontal-stretch: 1; opacity: 0.7; }
+        }
+        if root.kind != 1: Row { label: "Format";
+            ComboBox { model: root.kind == 2 ? ["FAT32", "NTFS"] : ["FAT32", "NTFS", "exFAT"]; current-index <=> root.fs; enabled: root.free; width: 156px; accessible-label: "Système de fichiers"; }
+            ComboBox { model: ["Cluster auto", "4 Ko", "8 Ko", "16 Ko", "32 Ko", "64 Ko"]; current-index <=> root.cluster; enabled: root.free; horizontal-stretch: 1; min-width: 0; accessible-label: "Taille de cluster"; }
+        }
+        if root.kind != 1: Row { label: "Nom de la clé";
+            LineEdit { text <=> root.label; enabled: root.free; horizontal-stretch: 1; accessible-label: "Nom de la clé"; }
+        }
+        if root.kind == 1: Row { label: "Format";
+            Text { text: "Fixé par l’image, copiée telle quelle"; vertical-alignment: center; horizontal-stretch: 1; opacity: 0.7; }
+        }
+        if root.kind == 2: Expander {
+            title: "Windows"; open <=> root.win-open;
+            detail: (root.local-account ? "Compte local" : "Compte Microsoft") + (root.bypass-tpm ? ", sans contrôle TPM" : "");
+            if root.win-open: VerticalLayout { padding: 14px; padding-top: 4px; spacing: 10px;
+            CheckBox { text: "Créer un compte local"; checked <=> root.local-account; enabled: root.free; }
+            if root.local-account: HorizontalLayout { spacing: 8px; padding-left: 28px;
+                Text { text: "Nom d’utilisateur"; vertical-alignment: center; }
+                LineEdit { text <=> root.user; enabled: root.free; horizontal-stretch: 1; accessible-label: "Nom d’utilisateur"; }
+            }
+            CheckBox { text: "Ignorer TPM, Secure Boot et RAM"; checked <=> root.bypass-tpm; enabled: root.free; }
+            CheckBox { text: "Reprendre la langue et la région de ce PC"; checked <=> root.same-locale; enabled: root.free; }
+            CheckBox { text: "Refuser la collecte de données"; checked <=> root.no-telemetry; enabled: root.free; }
+            CheckBox { text: "Désactiver le chiffrement BitLocker automatique"; checked <=> root.no-bitlocker; enabled: root.free; }
+            }
+        }
+        Expander {
+            title: "Options"; open <=> root.opt-open;
+            detail: root.kind == 0 ? (root.quick ? "Formatage rapide" : "Effacement complet")
+                : (root.verify ? "Vérification après copie" : "Sans vérification");
+            if root.opt-open: VerticalLayout { padding: 14px; padding-top: 4px; spacing: 10px;
+            if root.kind != 1: CheckBox { text: "Formatage rapide"; checked <=> root.quick; enabled: root.free; }
+            if root.kind != 0: CheckBox { text: "Vérifier après la copie"; checked <=> root.verify; enabled: root.free; }
+            CheckBox { text: "Rechercher les secteurs défectueux (très long)"; checked <=> root.bad-blocks; enabled: root.free; }
+            }
+        }
+        if root.confirming: Rectangle {
+            background: Palette.color-scheme == ColorScheme.dark ? #433519 : #fff4ce;
+            border-radius: 4px;
+            VerticalLayout { padding: 14px; spacing: 4px;
+                Text { text: root.confirm-title; font-weight: 600; wrap: word-wrap; }
+                Text { text: root.confirm-text; wrap: word-wrap; }
+            }
+        }
+        if root.notice != 0 && !root.confirming: Rectangle {
+            property <bool> dark: Palette.color-scheme == ColorScheme.dark;
+            background: root.notice == 1 ? (dark ? #1f3a24 : #dff6dd) : (dark ? #442726 : #fde7e9);
+            border-radius: 4px;
+            VerticalLayout { padding: 14px; Text { text: root.notice-text; wrap: word-wrap; } }
+        }
+        Rectangle { height: 6px; }
+        ProgressIndicator { progress: root.progress; visible: root.busy; height: 4px; }
+        Rectangle { height: 2px; }
+        HorizontalLayout { spacing: 8px;
+            Text { text: root.status; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; min-width: 0; }
+            if !root.busy && !root.confirming: Button { text: "Fermer"; clicked => { root.quit(); } }
+            if !root.busy && !root.confirming: Button { text: root.kind == 0 ? "Formater" : "Démarrer"; primary: true; enabled: root.free && root.has-drive; clicked => { root.start(); } }
+            if root.confirming: Button { text: "Annuler"; clicked => { root.confirming = false; } }
+            if root.confirming: Button { text: root.kind == 0 ? "Effacer et formater" : "Effacer et démarrer"; primary: true; clicked => { root.confirmed(); } }
+            if root.busy: Button { text: "Annuler"; clicked => { root.cancel(); } }
+        }
+    }
+}

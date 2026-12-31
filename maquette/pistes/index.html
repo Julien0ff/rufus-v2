@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Trois pistes pour Rufus v2</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600&family=Jersey+10&family=Open+Sans:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#8d9499;color:#111;font:15px/1.45 "Open Sans",sans-serif;padding:28px 16px 60px}
+section{max-width:760px;margin:0 auto 64px}
+h1{font-size:20px;max-width:760px;margin:0 auto 32px;font-weight:600}
+h2{font-size:17px;margin:0 0 2px}section>p{margin:0 0 16px;max-width:66ch}
+button,select,input{font:inherit;color:inherit;min-width:0}button{cursor:pointer}
+:focus-visible{outline:2px solid #000;outline-offset:2px}
+.r{display:flex;align-items:center;gap:8px}.x{flex:1}
+
+/* A : Windows 11 natif */
+#a .w{width:min(480px,100%);background:#f3f3f3;border:1px solid #6b7073;border-radius:8px;box-shadow:0 16px 36px #0005;font:14px/1.4 "Segoe UI Variable Text","Segoe UI","Open Sans",sans-serif;overflow:hidden}
+#a .t{height:34px;padding-left:12px;font-size:12px}#a .t i{width:44px;text-align:center;font-style:normal}
+#a .b{padding:6px 16px 16px;display:grid;gap:4px}
+#a .c{background:#fbfbfb;border:1px solid #e5e5e5;border-radius:4px;padding:9px 12px;display:grid;grid-template-columns:150px 1fr;gap:8px;align-items:center;min-height:50px}
+#a select,#a input[type=text],#a button{height:32px;background:#fff;border:1px solid #d6d6d6;border-bottom-color:#a5a5a5;border-radius:4px;padding:0 10px;width:100%}
+#a button{width:auto;white-space:nowrap}
+#a details{background:#fbfbfb;border:1px solid #e5e5e5;border-radius:4px}#a summary{padding:14px 12px;cursor:pointer}
+#a details label{display:flex;gap:9px;padding:7px 12px 7px 24px;border-top:1px solid #ededed}#a input[type=checkbox]{accent-color:#005fb8;width:18px;height:18px;margin:0}
+#a .p{height:3px;background:#cfcfcf;border-radius:2px;margin:10px 0 4px}#a .p i{display:block;height:3px;width:calc(var(--p)*100%);background:#005fb8;border-radius:2px}
+#a .go{background:#005fb8;color:#fff;border-color:#005fb8;min-width:112px}
+
+/* B : outil de disque */
+#b .w{background:#b4b6b5;border:1px solid #2c2e2d;font:500 13px/1.3 Barlow,sans-serif;box-shadow:0 12px 26px #0004}
+#b .t{background:#9b9e9d;padding:5px 8px;border-bottom:1px solid #6e7170}
+#b .m{padding:10px;display:grid;gap:8px;border-bottom:1px solid #858887}
+#b .d{display:grid;grid-template-columns:44px 1fr;gap:8px;align-items:center}
+#b .k{display:flex;height:46px;border:1px solid #2c2e2d;background:#dcdedd}
+#b .k div{padding:5px 7px;border-right:1px solid #2c2e2d;overflow:hidden;white-space:nowrap;line-height:1.35}
+#b .old{background:repeating-linear-gradient(135deg,#a3a6a5 0 5px,#b9bcbb 5px 10px)}
+#b .new{background:linear-gradient(90deg,#f0a32c calc(var(--p)*100%),#f7d9a3 0)}
+#b .g{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#858887}
+#b .g>div{background:#c3c5c4;padding:0 0 8px}
+#b .g b{display:block;background:#a8abaa;padding:4px 9px;font-weight:600;margin-bottom:5px}
+#b .f{display:grid;grid-template-columns:118px 1fr;align-items:center;padding:1px 9px;min-height:28px}
+#b select,#b input[type=text]{height:24px;background:#e4e6e5;border:1px solid #6e7170;border-radius:0;padding:0 4px;width:100%}
+#b .f input[type=checkbox]{accent-color:#c97a00;width:16px;height:16px;margin:0}
+#b .s{padding:7px 9px;border-top:1px solid #858887}
+#b .go{background:#f0a32c;border:1px solid #2c2e2d;height:32px;padding:0 22px;font-weight:600}
+#b .s button:not(.go){background:#d4d6d5;border:1px solid #6e7170;height:32px;padding:0 14px}
+
+/* C : boîtier */
+#c .w{display:flex;align-items:center;filter:drop-shadow(0 14px 14px #0005)}
+#c .h{flex:1;background:#d5d8d6;border-radius:14px;padding:18px 20px 20px;border:1px solid #f4f6f5;border-bottom:7px solid #9da3a0;font:600 14px/1.2 "Barlow Condensed",sans-serif}
+#c .l{background:#a7b596;border:7px solid #2a2e2c;border-radius:6px;padding:10px 14px;height:168px;font:25px/1.05 "Jersey 10",monospace;color:#1b2415;margin:10px 0 16px;box-shadow:inset 0 3px 6px #0004;overflow:hidden}
+#c .l p{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#c .l .big{font-size:44px;line-height:1}
+#c .l .q{height:16px;margin-top:6px;border:2px solid #1b2415;padding:2px}#c .l .q i{display:block;height:100%;width:calc(var(--p)*100%);background:repeating-linear-gradient(90deg,#1b2415 0 7px,#0000 7px 9px)}
+#c .n{display:grid;grid-template-columns:repeat(4,1fr) 1.5fr;gap:9px}
+#c .n button{height:54px;border:0;border-radius:6px;background:#f2f4f3;box-shadow:0 5px 0 #a6aca9;font-weight:600;font-size:16px;padding:0 4px}
+#c .n button:active{transform:translateY(4px);box-shadow:0 1px 0 #a6aca9}
+#c .n button[aria-pressed=true]{background:#3a403d;color:#fff;box-shadow:0 5px 0 #161a18}
+#c .n .go{background:#d8321f;color:#fff;box-shadow:0 5px 0 #8a1a0d;font-size:19px}
+#c .u{width:96px;height:46px;background:#2b3f8c;border-radius:0 9px 9px 0;color:#fff;font:600 14px/46px "Barlow Condensed";text-align:center;border-left:14px solid #c9ced1}
+#c em{font-style:normal;width:10px;height:10px;border-radius:5px;background:#5d6461}#c.on em{background:#f03a22;box-shadow:0 0 7px #f03a22}
+@media(max-width:560px){#b .g{grid-template-columns:minmax(0,1fr)}#c .u{width:40px;font-size:0}#c .n{grid-template-columns:repeat(2,1fr)}#c .n .go{grid-column:1/-1}#a .c{grid-template-columns:110px 1fr}#b .s{flex-wrap:wrap}}
+</style></head><body>
+<h1>Trois pistes, même contenu. Le bouton de lancement simule une écriture.</h1>
+
+<section id="a"><h2>A. Une vraie appli Windows 11</h2><p>Fenêtre compacte, contrôles du système, tout sur un écran. On dirait un outil livré avec Windows.</p>
+<div class="w"><div class="t r"><span class="x">Rufus v2</span><i>–</i><i>□</i><i>✕</i></div><div class="b">
+<div class="c"><span>Clé USB</span><select id="a1"><option>SanDisk Ultra (E:) 64 Go</option><option>Kingston (F:) 32 Go</option></select></div>
+<div class="c"><span>Image</span><div class="r"><span class="x" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Win11_25H2_French_x64.iso</span><button>Parcourir</button></div></div>
+<div class="c"><span>Partition et cible</span><div class="r"><select id="a2" aria-label="Partition"><option>GPT</option><option>MBR</option></select><select id="a3" aria-label="Cible"><option>UEFI</option></select></div></div>
+<div class="c"><span>Format</span><div class="r"><select id="a4" aria-label="Système de fichiers"><option>FAT32</option><option>NTFS</option></select><select id="a5" aria-label="Cluster"><option>Auto</option><option>4 Ko</option><option>32 Ko</option></select></div></div>
+<div class="c"><span>Nom de la clé</span><input type="text" id="a6" value="WIN11" aria-label="Nom de la clé"></div>
+<details><summary>Installation de Windows : compte local, sans TPM</summary><label><input type="checkbox" id="a7" checked>Créer un compte local</label><label><input type="checkbox" id="a8" checked>Ignorer TPM, Secure Boot et RAM</label><label><input type="checkbox" id="a9" checked>Reprendre la langue et la région de ce PC</label><label><input type="checkbox" id="a10" checked>Refuser la collecte de données</label></details>
+<div class="p"><i></i></div><div class="r"><span class="x" data-s>Prêt</span><button>Fermer</button><button class="go">Démarrer</button></div></div></div></section>
+
+<section id="b"><h2>B. Un outil de disque</h2><p>Dense et gris, comme un logiciel de montage ou de son. La carte du disque montre la clé avant et après, et se remplit pendant l’écriture.</p>
+<div class="w"><div class="t r"><span class="x">Rufus v2</span><span>SanDisk Ultra, 64 Go, USB 3.2</span></div>
+<div class="m"><div class="d"><span>Avant</span><div class="k"><div class="old" style="width:64%">E: PHOTOS<br>41,2 Go effacés</div><div style="flex:1;border:0">Libre<br>22,8 Go</div></div></div>
+<div class="d"><span>Après</span><div class="k"><div class="new" style="width:32%">WIN11, FAT32<br>7,2 Go</div><div style="flex:1;border:0">Libre<br>56,8 Go</div></div></div></div>
+<div class="g"><div><b>Source et format</b>
+<div class="f"><span>Image</span><select id="b1"><option>Win11_25H2_French_x64.iso</option><option>Parcourir…</option></select></div>
+<div class="f"><span>Partition</span><select id="b2"><option>GPT</option><option>MBR</option></select></div>
+<div class="f"><span>Cible</span><select id="b3"><option>UEFI</option></select></div>
+<div class="f"><span>Fichiers</span><select id="b4"><option>FAT32</option><option>NTFS</option></select></div>
+<div class="f"><span>Cluster</span><select id="b5"><option>Automatique</option><option>32 Ko</option></select></div>
+<div class="f"><span>Nom</span><input id="b6" type="text" value="WIN11"></div></div>
+<div><b>Windows</b>
+<label class="f"><span>Compte local</span><input id="b7" type="checkbox" checked></label>
+<div class="f"><span>Utilisateur</span><input id="b8" type="text" value="Utilisateur"></div>
+<div class="f"><span>Langue</span><select id="b9"><option>Français (France)</option></select></div>
+<label class="f"><span>Ignorer le TPM</span><input id="b10" type="checkbox" checked></label>
+<label class="f"><span>Sans télémétrie</span><input id="b11" type="checkbox" checked></label>
+<label class="f"><span>Sans BitLocker</span><input id="b12" type="checkbox" checked></label></div></div>
+<div class="s r"><span class="x" data-s>Prêt</span><button>Changer de clé</button><button class="go">Écrire</button></div></div></section>
+
+<section id="c"><h2>C. Un appareil</h2><p>L’appli devient un petit duplicateur avec écran LCD et vraies touches. Le plus marqué des trois, et le moins « logiciel ».</p>
+<div class="w"><div class="h"><div class="r"><span class="x">Rufus v2</span><span>Écriture</span><em></em></div><div class="l" id="lcd"></div>
+<div class="n" id="keys"><button data-k="0" aria-pressed="true">Image</button><button data-k="1" aria-pressed="false">Clé</button><button data-k="2" aria-pressed="false">Format</button><button data-k="3" aria-pressed="false">Windows</button><button class="go">Écrire</button></div></div><div class="u">64 Go</div></div></section>
+<script>
+{
+const L=[['Win11_25H2_French_x64.iso','Windows 11, 7,2 Go','Démarrage UEFI'],['SanDisk Ultra','Lecteur E:, 64 Go','41,2 Go seront effacés'],['FAT32, GPT','Nom : WIN11','Cluster automatique','Formatage rapide'],['Compte local : oui','Langue : français','Contrôle TPM : ignoré','Télémétrie : non']];
+const lcd=document.getElementById('lcd'),show=n=>lcd.innerHTML=L[n].map(t=>`<p>${t}</p>`).join('');show(0);
+const press=n=>document.querySelectorAll('#keys [data-k]').forEach((b,i)=>b.setAttribute('aria-pressed',i===n));
+document.getElementById('keys').addEventListener('click',e=>{const k=e.target.dataset.k;if(k&&!run.c){press(+k);show(+k)}});
+const run={};
+for(const id of['a','b','c']){const s=document.getElementById(id),go=s.querySelector('.go'),name=go.textContent,st=s.querySelector('[data-s]');s.style.setProperty('--p',0);
+ const stop=t=>{clearInterval(run[id]);run[id]=0;go.textContent=name;s.classList.remove('on');s.style.setProperty('--p',0);if(st)st.textContent=t;else{press(0);show(0)}};
+ go.onclick=()=>{if(run[id])return stop('Annulé');let p=0;go.textContent='Annuler';s.classList.add('on');if(!st){press(-1);lcd.innerHTML='<p>Copie en cours</p><p class="big"></p><p class="z"></p><div class="q"><i></i></div>'}
+  run[id]=setInterval(()=>{p=Math.min(1,p+.01);s.style.setProperty('--p',p);const pc=Math.round(p*100)+' %',r='134 Mo/s, reste '+Math.ceil((1-p)*54)+' s';
+   if(st)st.textContent=pc+', '+r;else{lcd.querySelector('.big').textContent=pc;lcd.querySelector('.z').textContent=r}
+   if(p===1){clearInterval(run[id]);run[id]=0;go.textContent=name;s.classList.remove('on');if(st)st.textContent='Terminé, clé vérifiée';else lcd.innerHTML='<p class="big">Terminé</p><p>Clé vérifiée</p><p>Vous pouvez la retirer</p>'}},70)}}
+}
+</script></body></html>
