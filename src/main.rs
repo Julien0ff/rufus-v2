@@ -1,7 +1,7 @@
 #![cfg_attr(windows, windows_subsystem = "windows")]
 use rufus_v2::{
     disk::{platform, Platform},
-    image::Kind,
+    image::{title, Kind},
     io::Ui,
     job::*,
     run,
@@ -34,8 +34,14 @@ fn set_drives(app: &App, st: &Shared, new: Vec<Drive>) {
     let old = s.drives.get(app.get_drive() as usize).cloned();
     let sel = old.as_ref().and_then(|o| new.iter().position(|d| d.same_device(o)));
     // La clé visée a disparu ou changé : la confirmation affichée n'est plus valable.
-    if sel.is_none() { app.set_confirming(false) }
-    app.set_drives(ModelRc::new(VecModel::from_iter(new.iter().map(|d| SharedString::from(drive_name(d))))));
+    if sel.is_none() && app.get_sheet() == Sheet::Confirm { app.set_sheet(Sheet::None) }
+    app.set_drives(ModelRc::new(VecModel::from_iter(new.iter().map(|d| KeyItem {
+        name: SharedString::from(&d.model),
+        detail: match d.used {
+            Some(u) if u > 100_000_000 => format!("{:.0} Go, {} seront effacés", d.size as f64 / 1e9, go(u)),
+            _ => format!("{:.0} Go, vide", d.size as f64 / 1e9),
+        }.into(),
+    }))));
     app.set_drive(sel.unwrap_or(0) as i32);
     s.drives = new;
 }
@@ -46,13 +52,20 @@ fn scan(p: &Arc<dyn Platform>, st: &Shared, w: Weak<App>) {
     thread::spawn(move || {
         let r = p.drives().unwrap_or_default();
         st.lock().unwrap().scanning = false;
-        let _ = w.upgrade_in_event_loop(move |a| if !a.get_busy() { set_drives(&a, &st, r) });
+        let _ = w.upgrade_in_event_loop(move |a| if a.get_phase() != Phase::Busy { set_drives(&a, &st, r) });
     });
+}
+
+fn message(a: &App, title: &str, text: &str) {
+    a.set_message_title(title.into());
+    a.set_message_text(text.into());
+    a.set_sheet(Sheet::Message);
 }
 
 fn load(p: &Arc<dyn Platform>, st: &Shared, app: &App, path: PathBuf) {
     app.set_loading(true);
-    app.set_notice(0);
+    app.set_phase(Phase::Idle);
+    app.set_progress(0.0);
     let (p, st, w) = (p.clone(), st.clone(), app.as_weak());
     thread::spawn(move || {
         let r = run::classify(&*p, &path);
@@ -61,8 +74,8 @@ fn load(p: &Arc<dyn Platform>, st: &Shared, app: &App, path: PathBuf) {
             match r {
                 Ok(info) => {
                     let win = info.kind != Kind::Raw;
-                    a.set_image_name(path.file_name().unwrap_or_default().to_string_lossy().as_ref().into());
-                    a.set_image_detail(format!("{}, {}", if win { "Windows" } else { "Copie directe" }, go(info.size)).into());
+                    a.set_image_name(title(&path, &info.kind).into());
+                    a.set_image_detail(format!("{}, {}", path.file_name().unwrap_or_default().to_string_lossy(), go(info.size)).into());
                     a.set_kind(if win { 2 } else { 1 });
                     a.set_scheme(0);
                     a.set_fs(0);
@@ -70,7 +83,7 @@ fn load(p: &Arc<dyn Platform>, st: &Shared, app: &App, path: PathBuf) {
                     if win { a.set_label("WINDOWS".into()) }
                     st.lock().unwrap().image = Some(Image { path, info });
                 }
-                Err(e) => { a.set_notice_text(e.to_string().into()); a.set_notice(2) }
+                Err(e) => message(&a, "Image refusée", &e.to_string())
             }
         });
     });
@@ -97,25 +110,24 @@ fn job(a: &App, s: &State, p: &dyn Platform) -> Option<Job> {
     })
 }
 
+/// « Copie, 134 Mo/s, reste 27 s »
 fn status(step: Step, done: u64, total: u64, since: Duration) -> String {
-    if total == 0 { return format!("{}…", step.text()); }
-    let pct = (done as f64 / total as f64 * 100.0) as u32;
     let s = since.as_secs_f64();
-    if s < 1.5 || done == 0 { return format!("{}, {pct} %", step.text()); }
+    if total == 0 || done == 0 || s < 1.5 { return format!("{}…", step.text()); }
     let left = ((total - done) as f64 / (done as f64 / s)).ceil() as u64;
     let left = if left >= 3600 { format!("{} h {:02}", left / 3600, left % 3600 / 60) } else if left >= 60 { format!("{} min {:02} s", left / 60, left % 60) } else { format!("{left} s") };
-    format!("{}, {pct} %, {:.0} Mo/s, reste {left}", step.text(), done as f64 / s / 1e6)
+    format!("{}, {:.0} Mo/s, reste {left}", step.text(), done as f64 / s / 1e6)
 }
 
 fn launch(a: &App, p: &Arc<dyn Platform>, j: Job, cancel: &Arc<AtomicBool>) {
     cancel.store(false, Relaxed);
-    a.set_confirming(false);
-    a.set_notice(0);
+    a.set_sheet(Sheet::None);
     a.set_progress(0.0);
     a.set_status("Préparation…".into());
-    a.set_busy(true);
+    a.set_phase(Phase::Busy);
     let (p, c, w) = (p.clone(), cancel.clone(), a.as_weak());
     thread::spawn(move || {
+        let all = Overall::new(&j);
         let t = Mutex::new((Step::Format, Instant::now(), Instant::now()));
         let sink = |e: Event| {
             let mut t = t.lock().unwrap();
@@ -124,22 +136,40 @@ fn launch(a: &App, p: &Arc<dyn Platform>, j: Job, cancel: &Arc<AtomicBool>) {
                 Event::Progress(d, n) => { if t.2.elapsed() < Duration::from_millis(120) && d < n { return } t.2 = Instant::now(); (d, n) }
             };
             let text = status(t.0, done, total, t.1.elapsed());
-            let _ = w.upgrade_in_event_loop(move |a| { a.set_progress(if total == 0 { 0.0 } else { done as f32 / total as f32 }); a.set_status(text.into()) });
+            let part = all.at(t.0, done as f32 / total.max(1) as f32);
+            let _ = w.upgrade_in_event_loop(move |a| { a.set_progress(part.max(a.get_progress())); a.set_status(text.into()) });
         };
         let r = run::run(&*p, &j, Ui { cancel: &c, sink: &sink });
         let _ = w.upgrade_in_event_loop(move |a| {
-            a.set_busy(false);
-            a.set_status("Prêt".into());
-            let (n, m) = match r {
-                Ok(()) if j.image.is_none() => (1, "La clé est formatée.".into()),
-                Ok(()) => (1, "La clé est prête, vous pouvez la retirer. Pour démarrer dessus, ouvrez le menu de démarrage du PC (souvent F12, F11, F8 ou Échap).".into()),
-                Err(Fail::Cancelled) => (2, "Annulé. Le contenu de la clé est incomplet : relancez l’opération ou reformatez-la.".into()),
-                Err(e) => (2, e.to_string()),
-            };
-            a.set_notice_text(m.into());
-            a.set_notice(n);
+            if r.is_ok() {
+                a.set_progress(1.0);
+                a.set_phase(Phase::Done);
+                return;
+            }
+            a.set_phase(Phase::Idle);
+            a.set_progress(0.0);
+            match r {
+                Err(Fail::Cancelled) => message(&a, "Écriture annulée", "Le contenu de la clé est incomplet. Relancez l’écriture, ou formatez la clé pour la réutiliser."),
+                Err(e) => message(&a, "Ça n’a pas marché", &e.to_string()),
+                Ok(()) => {}
+            }
         });
     });
+}
+
+/// Barre de titre à la couleur de l'appli (Windows 11 ; sans effet avant).
+#[cfg(windows)]
+fn tint_title_bar(a: &App) {
+    use raw_window_handle::{HasWindowHandle, RawWindowHandle};
+    use windows_sys::Win32::Graphics::Dwm::{DwmSetWindowAttribute, DWMWA_CAPTION_COLOR, DWMWA_TEXT_COLOR};
+    let h = a.window().window_handle();
+    let Ok(h) = h.window_handle() else { return };
+    let RawWindowHandle::Win32(h) = h.as_raw() else { return };
+    // Couleurs au format 0x00BBVVRR.
+    for (what, color) in [(DWMWA_CAPTION_COLOR, 0x0059_7AFFu32), (DWMWA_TEXT_COLOR, 0x0005_0D2B)] {
+        // SAFETY : fenêtre vivante, valeur de 4 octets.
+        unsafe { DwmSetWindowAttribute(h.hwnd.get() as _, what as u32, (&color as *const u32).cast(), 4) };
+    }
 }
 
 fn main() -> Result<(), slint::PlatformError> {
@@ -153,7 +183,6 @@ fn main() -> Result<(), slint::PlatformError> {
     let st = Shared::default();
     let cancel = Arc::new(AtomicBool::new(false));
     let pending: Arc<Mutex<Option<Job>>> = Default::default();
-    app.set_status("Prêt".into());
     app.set_fs(2);
     app.set_scheme(1);
     app.set_label("CLE USB".into());
@@ -165,7 +194,7 @@ fn main() -> Result<(), slint::PlatformError> {
     let timer = Timer::default();
     timer.start(TimerMode::Repeated, Duration::from_secs(2), {
         let (p, st, w) = (p.clone(), st.clone(), app.as_weak());
-        move || if w.upgrade().is_some_and(|a| !a.get_busy()) { scan(&p, &st, w.clone()) }
+        move || if w.upgrade().is_some_and(|a| a.get_phase() != Phase::Busy) { scan(&p, &st, w.clone()) }
     });
 
     app.on_browse({
@@ -184,26 +213,29 @@ fn main() -> Result<(), slint::PlatformError> {
             let a = w.unwrap();
             a.set_image_name("".into());
             a.set_image_detail("".into());
+            a.set_phase(Phase::Idle);
+            a.set_progress(0.0);
             a.set_kind(0);
             a.set_scheme(1);
             a.set_fs(2);
             a.set_label("CLE USB".into());
         }
     });
-    app.on_start({
+    app.on_launch({
         let (p, st, w, pending) = (p.clone(), st.clone(), app.as_weak(), pending.clone());
         move || {
             let a = w.unwrap();
             let Some(j) = job(&a, &st.lock().unwrap(), &*p) else { return };
-            if let Err(e) = run::check(&*p, &j) { a.set_notice_text(e.to_string().into()); a.set_notice(2); return; }
-            a.set_confirm_title(format!("Effacer {} ?", drive_name(&j.drive)).into());
+            if let Err(e) = run::check(&*p, &j) { return message(&a, "Impossible de lancer", &e.to_string()); }
+            a.set_confirm_title(format!("Effacer {} ?", j.drive.model).into());
+            let place = j.drive.letters.first().map_or(String::new(), |c| format!(", lecteur {c}:"));
+            let size = format!("Clé de {:.0} Go{place}.", j.drive.size as f64 / 1e9);
             a.set_confirm_text(match j.drive.used {
-                Some(u) if u > 100_000_000 => format!("{} de données seront définitivement supprimées.", go(u)),
-                _ => "Tout son contenu sera définitivement supprimé.".into(),
+                Some(u) if u > 100_000_000 => format!("{size} Ses {} de fichiers seront définitivement supprimés.", go(u)),
+                _ => format!("{size} Tout son contenu sera définitivement supprimé."),
             }.into());
-            a.set_notice(0);
             *pending.lock().unwrap() = Some(j);
-            a.set_confirming(true);
+            a.set_sheet(Sheet::Confirm);
         }
     });
     app.on_confirmed({
@@ -215,16 +247,16 @@ fn main() -> Result<(), slint::PlatformError> {
         let (w, cancel) = (app.as_weak(), cancel.clone());
         move || { cancel.store(true, Relaxed); w.unwrap().set_status("Annulation…".into()) }
     });
-    app.on_quit(|| { let _ = slint::quit_event_loop(); });
     app.window().on_close_requested({
         let w = app.as_weak();
         move || {
             let a = w.unwrap();
-            if !a.get_busy() { return slint::CloseRequestResponse::HideWindow; }
-            a.set_notice_text("Une écriture est en cours. Annulez-la avant de fermer.".into());
-            a.set_notice(2);
+            if a.get_phase() != Phase::Busy { return slint::CloseRequestResponse::HideWindow; }
+            message(&a, "Écriture en cours", "Annulez-la avant de fermer, sinon la clé serait inutilisable.");
             slint::CloseRequestResponse::KeepWindowShown
         }
     });
+    #[cfg(windows)]
+    Timer::single_shot(Duration::ZERO, { let w = app.as_weak(); move || if let Some(a) = w.upgrade() { tint_title_bar(&a) } });
     app.run()
 }

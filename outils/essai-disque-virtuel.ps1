@@ -1,8 +1,8 @@
 ﻿#Requires -RunAsAdministrator
 # Essaie Rufus v2 sur un disque virtuel de 20 Go : aucune vraie clé n'est nécessaire.
 $ErrorActionPreference = 'Stop'
-$exe = Join-Path $PSScriptRoot '..\Rufus v2.exe'
-if (-not (Test-Path $exe)) { $exe = Join-Path $PSScriptRoot 'Rufus v2.exe' }
+$exe = 'Rufus-v2.exe', 'Rufus v2.exe', '..\Rufus-v2.exe' | ForEach-Object { Join-Path $PSScriptRoot $_ } | Where-Object { Test-Path $_ } | Select-Object -First 1
+if (-not $exe) { throw 'Placez Rufus-v2.exe dans le même dossier que ce script.' }
 $vhd = Join-Path $env:TEMP 'rufus-v2-essai.vhdx'
 if (Test-Path $vhd) { throw "$vhd existe déjà. Détachez-le puis supprimez-le avant de relancer." }
 

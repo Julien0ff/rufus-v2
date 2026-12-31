@@ -2,7 +2,7 @@
 
 **But.** Une appli Windows personnelle, en français, qui prépare une clé USB comme Rufus, avec la simplicité d'Etcher. Un seul `.exe` portable.
 
-**Décidé avec l'utilisateur.** Usage personnel. Style A : vraie appli Windows 11, fenêtre compacte, tout sur un écran (voir `maquette/pistes`, section A). La première maquette, jugée « trop IA », est abandonnée.
+**Décidé avec l'utilisateur.** Usage personnel. Style E « Le transfert » (voir `maquette/modernes`) : l'image en haut en corail, la clé en bas en vert foncé, un bouton rond entre les deux. Pendant l'écriture, le corail descend dans la clé. Moderne et simple, sans ressembler à Etcher. Les styles essayés avant (premier jet, puis Windows 11 natif) sont abandonnés.
 
 ## Ce que fait l'appli
 - Clé : liste des clés USB/SD amovibles, rafraîchie toute seule. Disques internes, disque système et disques durs USB jamais proposés.
@@ -21,6 +21,6 @@
 Persistance Linux, Windows To Go, téléchargement d'ISO, démarrage BIOS des ISO Windows, glisser-déposer dans la fenêtre (bloqué par Windows pour une appli administrateur).
 
 ## Approches
-1. **Rust + Slint (retenue)** : contrôles Fluent, thème clair/sombre, un seul fichier, compilable depuis Linux.
+1. **Rust + Slint (retenue)** : interface dessinée sur mesure, un seul fichier, compilable depuis Linux.
 2. Rust + Tauri : page web, moins natif, DLL WebView2 à côté du `.exe` en compilation croisée.
 3. C# WinUI 3 : le plus natif, mais non compilable ni testable depuis ce poste.

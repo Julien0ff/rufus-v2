@@ -2,7 +2,7 @@
 
 **Goal:** `.exe` Windows portable qui formate et rend bootable une clé USB.
 **Architecture:** cœur testable sans Windows (`image`, `fat32`, `unattend`, `io`, `run`) derrière le trait `disk::Platform` ; `disk/windows.rs` parle à Win32, `disk/demo.rs` simule. L'interface Slint ne fait qu'émettre un `Job` et afficher des `Event`.
-**Tech Stack:** Rust 2021, Slint 1.x (fluent, rendu logiciel), windows-sys, cargo-zigbuild.
+**Tech Stack:** Rust 2021, Slint 1.x (rendu logiciel), windows-sys, cargo-zigbuild.
 **Spec:** `docs/conception.md`
 
 ## Review Focus
@@ -19,5 +19,5 @@
 - [x] 4. `io` : copie directe, vérification, effacement, secteurs, copie de fichiers
 - [x] 5. `run::run` + plateforme simulée, de bout en bout pour les trois modes
 - [x] 6. `disk/windows.rs`
-- [x] 7. Interface, captures claires/sombres
+- [x] 7. Interface « Le transfert », captures et clics vérifiés par `examples/captures.rs`
 - [ ] 8. `.exe` final et tests Wine faits ; reste l’essai sur un vrai Windows (disque virtuel, puis clé)

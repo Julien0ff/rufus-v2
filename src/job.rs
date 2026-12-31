@@ -59,14 +59,38 @@ pub enum Step { BadBlocks, Erase, Format, Copy, Split, Verify, Finish }
 impl Step {
     pub fn text(self) -> &'static str {
         match self {
-            Step::BadBlocks => "Recherche de secteurs défectueux",
+            Step::BadBlocks => "Recherche de défauts",
             Step::Erase => "Effacement complet",
             Step::Format => "Formatage",
             Step::Copy => "Copie",
-            Step::Split => "Copie des fichiers Windows",
+            Step::Split => "Copie de Windows",
             Step::Verify => "Vérification",
             Step::Finish => "Finalisation",
         }
+    }
+}
+
+/// Avancement global de 0 à 1 : ne recule jamais d'une étape à l'autre.
+pub struct Overall(Vec<(Step, f32)>);
+
+impl Overall {
+    pub fn new(j: &Job) -> Self {
+        let win = matches!(&j.image, Some(i) if i.info.kind != crate::image::Kind::Raw);
+        let raw = j.image.is_some() && !win;
+        let split = win && j.fs == Fs::Fat32 && j.image.as_ref().is_some_and(|i| i.info.size > u32::MAX as u64);
+        // Poids = durée relative approximative.
+        Overall([(Step::BadBlocks, 20.0, j.bad_blocks), (Step::Erase, 10.0, !j.quick && !raw), (Step::Format, 0.4, !raw),
+            (Step::Copy, 5.0, j.image.is_some()), (Step::Split, 8.0, split), (Step::Verify, 3.0, j.verify && j.image.is_some()), (Step::Finish, 0.2, true)]
+            .into_iter().filter(|s| s.2).map(|s| (s.0, s.1)).collect())
+    }
+    pub fn at(&self, step: Step, part: f32) -> f32 {
+        let total: f32 = self.0.iter().map(|s| s.1).sum();
+        let mut before = 0.0;
+        for (s, w) in &self.0 {
+            if *s == step { return (before + w * part.clamp(0.0, 1.0)) / total; }
+            before += w;
+        }
+        0.0
     }
 }
 

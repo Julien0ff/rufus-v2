@@ -1,6 +1,6 @@
 [package]
 name = "rufus-v2"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 description = "Prépare une clé USB : formatage, ISO Windows et Linux"
 
@@ -8,11 +8,12 @@ description = "Prépare une clé USB : formatage, ISO Windows et Linux"
 name = "rufus_v2"
 
 [dependencies]
-slint = { version = "1", default-features = false, features = ["compat-1-2", "std", "backend-winit", "renderer-software", "accessibility"] }
+slint = { version = "1", default-features = false, features = ["compat-1-2", "std", "backend-winit", "renderer-software", "accessibility", "raw-window-handle-06"] }
 
 [target.'cfg(windows)'.dependencies]
+raw-window-handle = "0.6"
 rfd = { version = "0.15", default-features = false }
-windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Storage_FileSystem", "Win32_Storage_Vhd", "Win32_System_IO", "Win32_System_Ioctl", "Win32_System_Com", "Win32_System_Power", "Win32_System_Time", "Win32_System_SystemInformation", "Win32_Globalization", "Win32_Security", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_TextServices"] }
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Storage_FileSystem", "Win32_Storage_Vhd", "Win32_System_IO", "Win32_System_Ioctl", "Win32_System_Com", "Win32_System_Power", "Win32_System_Time", "Win32_System_SystemInformation", "Win32_Globalization", "Win32_Graphics_Dwm", "Win32_Security", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_TextServices"] }
 
 [build-dependencies]
 slint-build = "1"

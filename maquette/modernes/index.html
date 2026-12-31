@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Rufus v2, trois styles modernes</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600;700&family=Red+Hat+Display:wght@500;600;700;800&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light}*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#dfe2e4;color:#16181a;font:16px/1.45 "Schibsted Grotesk",sans-serif;padding:28px 16px 60px}
+h1{font-size:21px;max-width:680px;margin:0 auto 34px;font-weight:600}
+section{max-width:680px;margin:0 auto 64px}h2{font-size:18px;margin:0 0 2px}section>p{margin:0 0 16px;max-width:64ch}
+button,select{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;border-radius:0}
+select{appearance:none;field-sizing:content;max-width:100%;text-overflow:ellipsis}select option{color:#16181a;background:#fff;font-size:16px}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}:disabled{cursor:default;opacity:1}
+.w{position:relative;overflow:hidden;border-radius:12px;box-shadow:0 22px 48px -14px #0007}
+.x{position:absolute;top:0;right:0;z-index:4;display:flex}.x i{width:42px;height:38px;display:grid;place-items:center}.x svg{width:10px;stroke:currentColor;fill:none;stroke-width:1.3}
+.sheet{position:absolute;inset:0;z-index:5;padding:30px 34px;overflow:auto;display:none;align-content:start;gap:2px}.open .sheet{display:grid}
+.sheet h3{margin:0 0 8px;font-size:23px;line-height:1.2}.sheet label{display:flex;gap:12px;align-items:center;min-height:42px}.sheet input{width:20px;height:20px;margin:0;accent-color:currentColor}
+.sheet button{justify-self:start;margin-top:12px;min-height:44px;font-weight:700;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+
+/* D : la phrase */
+#d .w{--bg:#ffc53d;--ink:#201803;height:430px;background:var(--bg);color:var(--ink)}
+#d .c{position:absolute;inset:0;padding:54px 36px 30px;display:flex;flex-direction:column;background:var(--bg);color:var(--ink)}
+#d .c p{margin:0;font-size:clamp(25px,5.2vw,36px);line-height:1.38;font-weight:500;letter-spacing:-.02em}
+#d .c p :is(select,button){font-weight:700;border-bottom:3px solid;line-height:1.12;vertical-align:baseline;text-align:left;letter-spacing:-.02em}
+#d .f{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:16px;font-size:17px;font-weight:500}
+#d .go{background:var(--ink);color:var(--bg);font-weight:700;font-size:19px;padding:0 30px;height:58px;border-radius:29px;flex:none}
+#d .inv{--bg:#201803;--ink:#ffc53d;clip-path:inset(0 calc(100% - var(--p)*100%) 0 0);pointer-events:none}
+#d .sheet{background:#201803;color:#ffc53d}
+
+/* E : le transfert */
+#e .w{height:500px;width:min(440px,100%);font-family:Gabarito,sans-serif;background:#123f3a;color:#fff}
+#e .a,#e .b{position:absolute;left:0;right:0;height:50%;padding:0 34px;display:flex;flex-direction:column;justify-content:center}
+#e .a{top:0;color:#2b0d05}#e .b{bottom:0;padding-top:26px}
+#e .flow{position:absolute;inset:0 0 auto;background:#ff7a59;height:calc(50% + var(--p)*50%)}
+#e .b .wet{color:#2b0d05}
+#e .big{font-size:34px;line-height:1.1;font-weight:600;letter-spacing:-.01em;text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#e small{font-size:17px;margin-top:5px}#e .o{font-size:17px;text-align:left;margin-top:14px;align-self:start;min-height:34px;text-decoration:underline;text-underline-offset:4px}
+#e .go{position:absolute;z-index:2;top:calc(50% - 42px);right:34px;width:84px;height:84px;border-radius:50%;background:#fff;color:#123f3a;display:grid;place-items:center;font-weight:700;font-size:20px;box-shadow:0 5px 16px #0004}
+#e .go svg{width:32px;stroke:currentColor;fill:none;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+#e .sheet{background:#ff7a59;color:#2b0d05}
+
+/* F : le cadran */
+#f .w{height:560px;width:min(420px,100%);background:#b3261e;color:#ffe3dc;font-family:"Red Hat Display",sans-serif}
+#f .dial{position:absolute;left:50%;top:44px;width:300px;height:300px;margin-left:-150px;border-radius:50%}
+#f .dial svg{position:absolute;inset:0;width:100%}#f .dial line{stroke:#ffe3dc;stroke-width:5;stroke-linecap:round;opacity:.28}#f .dial line.y{opacity:1}
+#f .go{position:absolute;inset:48px;border-radius:50%;background:#ffe3dc;color:#8d160f;font-weight:800;font-size:29px;line-height:1.1}
+#f .go:hover{background:#fff}#f .go small{display:block;font-size:15px;font-weight:600;margin-top:4px}
+#f .l{position:absolute;left:30px;right:30px;bottom:24px;display:grid}
+#f .l>*{display:flex;justify-content:space-between;gap:16px;min-height:52px;align-items:center;border-top:1.5px solid #ffe3dc55;font-weight:600;text-align:left}
+#f .l select{font-weight:700;text-align:right}#f .l b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#f .sheet{background:#ffe3dc;color:#8d160f}
+@media(max-width:560px){#d .w{height:520px}#d .c{padding:52px 24px 24px}#d .f{flex-direction:column;align-items:stretch}}
+</style></head><body>
+<h1>Trois styles modernes. Les textes soulignés et les listes se changent, le bouton simule une écriture.</h1>
+
+<section id="d"><h2>D. La phrase</h2><p>L’appli tient en une phrase, et on clique sur ce qu’on veut changer. Pendant l’écriture, la couleur s’inverse de gauche à droite.</p>
+<div class="w"><div class="c"></div><div class="c inv" aria-hidden="true" inert></div></div></section>
+
+<section id="e"><h2>E. Le transfert</h2><p>L’image en haut, la clé en bas. Au lancement, la couleur du haut coule dans la clé jusqu’à la remplir.</p>
+<div class="w"><div class="flow"></div>
+<div class="a"><select class="big" id="e1" aria-label="Image"><option>Windows 11</option><option>Ubuntu 26.04</option><option>Aucune image</option></select><small id="e3">Win11_25H2_French_x64.iso, 7,2 Go</small><button class="o">Compte local, sans TPM</button></div>
+<div class="b"><select class="big" id="e2" aria-label="Clé"><option>SanDisk Ultra</option><option>Kingston</option></select><small data-s>64 Go, 41,2 Go seront effacés</small><button class="o">FAT32, GPT</button></div>
+<button class="go" aria-label="Écrire"><svg viewBox="0 0 32 32"><path d="M16 5v21M7 17l9 9 9-9"/></svg></button></div></section>
+
+<section id="f"><h2>F. Le cadran</h2><p>Un gros bouton rond au centre, entouré de graduations qui s’allument une à une. Les réglages sont en dessous.</p>
+<div class="w"><div class="dial"><svg viewBox="0 0 300 300"></svg><button class="go">Créer<br>la clé</button></div>
+<div class="l"><label>Image<select id="f1"><option>Windows 11</option><option>Ubuntu 26.04</option><option>Aucune</option></select></label><label>Clé<select id="f2"><option>SanDisk Ultra, 64 Go</option><option>Kingston, 32 Go</option></select></label><button class="o"><span>Réglages</span><b>FAT32, compte local</b></button></div></div></section>
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s);
+const X='<div class="x" aria-hidden="true"><i><svg viewBox="0 0 10 10"><path d="M0 5h10"/></svg></i><i><svg viewBox="0 0 10 10"><path d="M.5.5l9 9M9.500.5l-9 9"/></svg></i></div>';
+const O=['Créer un compte local','Ignorer TPM, Secure Boot et RAM','Reprendre la langue de ce PC','Refuser la collecte de données','Désactiver BitLocker','Vérifier après la copie'];
+const phrase=(t,f)=>`<p>Mettre ${sel(['Windows 11','Ubuntu 26.04'],'d1','Image')} sur ma clé ${sel(['SanDisk de 64 Go','Kingston de 32 Go'],'d2','Clé')}, en ${sel(['FAT32','NTFS'],'d3','Format')}, avec <button class="o">un compte local et sans TPM</button>.</p><div class="f"><span data-s>${t}</span><button class="go">${f}</button></div>`;
+const sel=(o,id,l)=>`<select data-i="${id}" aria-label="${l}">${o.map(v=>`<option>${v}</option>`).join('')}</select>`;
+document.querySelectorAll('#d .c').forEach(c=>c.innerHTML=phrase('41,2 Go seront effacés de la clé','C’est parti'));
+$('#d').addEventListener('change',e=>{const i=e.target.dataset.i;if(i)$(`.inv [data-i=${i}]`).selectedIndex=e.target.selectedIndex});
+$('#e1').onchange=e=>$('#e3').textContent=['Win11_25H2_French_x64.iso, 7,2 Go','ubuntu-26.04-desktop-amd64.iso, 6,1 Go','La clé sera seulement formatée'][e.target.selectedIndex];
+$('#f svg').innerHTML=Array.from({length:60},(_,i)=>`<line x1="150" y1="6" x2="150" y2="26" transform="rotate(${i*6} 150 150)"/>`).join('');
+for(const id of['d','e','f']){
+ const s=$('#'+id),w=$('.w',s),go=$('.go',s),idle=go.innerHTML;let t=0;s.style.setProperty('--p',0);
+ w.insertAdjacentHTML('beforeend',X+`<div class="sheet"><h3>Réglages</h3>${O.map((o,i)=>`<label><input type="checkbox" id="${id}-o${i}" checked>${o}</label>`).join('')}<button>C’est bon</button></div>`);
+ s.querySelectorAll('.o').forEach(b=>b.onclick=()=>{if(!t){w.classList.add('open');$('.sheet input',s).focus()}});
+ $('.sheet button',s).onclick=()=>w.classList.remove('open');
+ const st=[...s.querySelectorAll('[data-s]')],rest=st.map(e=>e.textContent);
+ const show=(p,done)=>{const pc=Math.round(p*100),left=Math.ceil((1-p)*54);s.style.setProperty('--p',p);
+  st.forEach(e=>e.textContent=done?'C’est prêt, retirez la clé':`${pc} %, encore ${left} s`);
+  if(id==='d')s.querySelectorAll('.go').forEach(b=>b.textContent=done?'Recommencer':'Annuler');
+  if(id==='e'){go.innerHTML=done?'<svg viewBox="0 0 32 32"><path d="M6 17l7 7L26 9"/></svg>':pc+' %';w.classList.toggle('on',true);[...$('.b',s).children].forEach((c,i)=>c.classList.toggle('wet',p>[.4,.54,.72][i]))}
+  if(id==='f'){go.innerHTML=done?'C’est prêt<small>Retirez la clé</small>':`${pc} %<small>encore ${left} s</small>`;s.querySelectorAll('line').forEach((l,i)=>l.classList.toggle('y',i<p*60))}};
+ const reset=()=>{clearInterval(t);t=0;s.style.setProperty('--p',0);w.classList.remove('on');s.querySelectorAll('.go').forEach(b=>b.innerHTML=idle);st.forEach((e,i)=>e.textContent=rest[i]);s.querySelectorAll('line').forEach(l=>l.classList.remove('y'));s.querySelectorAll('.c select,.a select,.b select,.l select').forEach(e=>e.disabled=false);s.querySelectorAll('.wet').forEach(e=>e.classList.remove('wet'))};
+ go.onclick=()=>{if(t)return reset();let p=0;s.querySelectorAll('.c select,.a select,.b select,.l select').forEach(e=>e.disabled=true);t=setInterval(()=>{p=Math.min(1,p+.008);show(p,p===1);if(p===1)clearInterval(t)},60)};
+}
+}
+</script></body></html>

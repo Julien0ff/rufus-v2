@@ -51,9 +51,33 @@ fn lang_ini(b: &[u8]) -> Option<String> {
     (l.len() >= 2 && l.chars().all(|c| c.is_ascii_alphanumeric() || c == '-')).then_some(l)
 }
 
+/// Nom court et lisible : « Windows 11 », « Ubuntu 26.04 ».
+pub fn title(path: &Path, kind: &Kind) -> String {
+    let stem = path.file_stem().unwrap_or_default().to_string_lossy().into_owned();
+    let low = stem.to_lowercase().replace([' ', '_', '-'], "");
+    if *kind != Kind::Raw {
+        return ["11", "10", "8.1"].iter().find(|v| low.contains(&format!("win{v}")) || low.contains(&format!("windows{v}")))
+            .map_or("Windows".into(), |v| format!("Windows {v}"));
+    }
+    let mut words = stem.split([' ', '_', '-']).filter(|w| !w.is_empty());
+    let Some(first) = words.next() else { return stem };
+    let mut c = first.chars();
+    let name: String = c.next().into_iter().flat_map(char::to_uppercase).chain(c).collect();
+    match words.find(|w| w.starts_with(|c: char| c.is_ascii_digit())) { Some(v) => format!("{name} {v}"), None => name }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn short_titles() {
+        let w = Kind::Windows { arch: Arch::X64, lang: None };
+        for (f, k, t) in [("Win11_25H2_French_x64.iso", &w, "Windows 11"), ("fr-fr_windows_10_pro.iso", &w, "Windows 10"), ("SW_DVD9.iso", &w, "Windows"),
+            ("ubuntu-26.04-desktop-amd64.iso", &Kind::Raw, "Ubuntu 26.04"), ("linuxmint-22-cinnamon-64bit.iso", &Kind::Raw, "Linuxmint 22"), ("élan.img", &Kind::Raw, "Élan")] {
+            assert_eq!(title(Path::new(f), k), t);
+        }
+    }
 
     fn file(name: &str, head: impl Fn(&mut [u8])) -> (tempfile::TempDir, std::path::PathBuf) {
         let d = tempfile::tempdir().unwrap();

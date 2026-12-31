@@ -34,6 +34,16 @@ impl Bench {
     fn run(&self, j: &Job) -> (Res<()>, Vec<Step>) {
         let steps = Mutex::new(vec![]);
         let sink = |e| match e { Event::Step(s) => steps.lock().unwrap().push(s), Event::Progress(a, b) => assert!(a <= b, "{a}/{b}") };
+        // Toute étape réellement exécutée doit être prévue, et l'avancement global ne jamais reculer.
+        let (all, last, cur) = (Overall::new(j), Mutex::new(0.0f32), Mutex::new(Step::Format));
+        let sink = |e| {
+            sink(e);
+            let mut c = cur.lock().unwrap();
+            let p = match e { Event::Step(s) => { *c = s; if s != Step::Split { all.at(s, 0.0) } else { return } } Event::Progress(a, b) if *c != Step::Split => all.at(*c, a as f32 / b.max(1) as f32), _ => return };
+            let mut l = last.lock().unwrap();
+            assert!(p >= *l && p <= 1.0, "{c:?} {p} < {l}");
+            *l = p;
+        };
         let r = run::run(&self.p, j, Ui { cancel: &AtomicBool::new(false), sink: &sink });
         (r, steps.into_inner().unwrap())
     }
